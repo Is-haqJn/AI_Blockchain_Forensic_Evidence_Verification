@@ -397,16 +397,16 @@
             let html = `
                 <div style="margin-bottom: 20px;">
                     <h3>🎯 Decision: <span class="decision-badge decision-${result.decision.toLowerCase()}">${result.decision}</span></h3>
-                    <p><strong>Risk Score:</strong> ${(result.ai_analysis.risk * 100).toFixed(1)}%</p>
+                    <p><strong>Risk Score:</strong> ${(result.ai.risk * 100).toFixed(1)}%</p>
                     <p><strong>Report ID:</strong> ${result.report_id}</p>
                 </div>
                 
                 <div style="margin-bottom: 20px;">
                     <h4>🤖 AI Analysis</h4>
                     <ul>
-                        <li><strong>Model Score:</strong> ${(result.ai_analysis.model_score * 100).toFixed(1)}%</li>
-                        <li><strong>pHash Distance:</strong> ${result.ai_analysis.phash_distance.toFixed(3)}</li>
-                        <li><strong>EXIF Issues:</strong> ${result.ai_analysis.exif_issues.length || 'None detected'}</li>
+                        <li><strong>Model Score:</strong> ${(result.ai.model_score * 100).toFixed(1)}%</li>
+                        <li><strong>pHash Distance:</strong> ${result.ai.phash_distance.toFixed(3)}</li>
+                        <li><strong>EXIF Issues:</strong> ${result.ai.exif_issues.length || 'None detected'}</li>
                     </ul>
                 </div>
 
@@ -420,9 +420,9 @@
                 <div style="margin-bottom: 20px;">
                     <h4>🔗 Blockchain Info</h4>
                     <p><strong>SHA-256:</strong> <code>${result.sha256}</code></p>
-                    ${result.chain_a_info ? `
-                        <p><strong>Chain A TX:</strong> <code>${result.chain_a_info.tx_hash}</code></p>
-                        <p><strong>Block Number:</strong> ${result.chain_a_info.block_number}</p>
+                    ${result.chain_a ? `
+                        <p><strong>Chain A TX:</strong> <code>${result.chain_a.tx_hash}</code></p>
+                        <p><strong>Block Number:</strong> ${result.chain_a.block}</p>
                     ` : '<p>Not yet registered on blockchain</p>'}
                 </div>
 

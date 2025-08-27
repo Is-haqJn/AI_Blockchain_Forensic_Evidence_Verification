@@ -8,7 +8,7 @@ from typing import Dict, Any, Optional
 from datetime import datetime
 import tempfile
 
-from fastapi import FastAPI, UploadFile, File, HTTPException, Depends
+from fastapi import FastAPI, UploadFile, File, HTTPException, Depends, Body
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 import uvicorn
@@ -201,6 +201,16 @@ async def verify_evidence(
         if temp_path and os.path.exists(temp_path):
             os.unlink(temp_path)
         
+        # Get thresholds and flatten the weights
+        thresholds_data = decision_engine.get_thresholds()
+        thresholds_response = {
+            'accept_threshold': thresholds_data['accept_threshold'],
+            'flag_threshold': thresholds_data['flag_threshold'],
+            'model_score_weight': thresholds_data['weights']['model_score'],
+            'phash_weight': thresholds_data['weights']['phash_distance'],
+            'exif_weight': thresholds_data['weights']['exif_anomaly']
+        }
+        
         return VerifyResponse(
             sha256=sha256_hash,
             ai=ai_analysis,
@@ -209,7 +219,7 @@ async def verify_evidence(
             decision=decision_result["decision"],
             reasons=decision_result["reasons"],
             report_id=report_id,
-            thresholds=decision_engine.get_thresholds()
+            thresholds=thresholds_response
         )
         
     except Exception as e:
@@ -232,6 +242,11 @@ async def analyze_evidence(file_path: Optional[str], content: Optional[bytes]) -
             
             # Mock AI model score (replace with actual model inference)
             model_score = 0.25  # Low risk score for MVP
+        else:
+            # For hash-only verification, use default values
+            model_score = 0.0  # Assume low risk for known hashes
+            phash_distance = 0
+            exif_issues = []
         
         # Calculate combined risk score
         risk = decision_engine.calculate_risk(
@@ -249,7 +264,13 @@ async def analyze_evidence(file_path: Optional[str], content: Optional[bytes]) -
         
     except Exception as e:
         logger.error(f"AI analysis failed: {str(e)}")
-        return AIAnalysis()
+        # Return a default analysis with risk score
+        return AIAnalysis(
+            exif_issues=[],
+            phash_distance=0,
+            model_score=0.0,
+            risk=0.5  # Default medium risk on error
+        )
 
 async def check_chain_a_record(sha256_hash: str) -> ChainAInfo:
     """Check if evidence exists on Chain A (mock implementation)"""
