@@ -1,0 +1,31 @@
+[flake8]
+max-line-length = 88
+extend-ignore = E203, W503, E501
+exclude = 
+    .git,
+    __pycache__,
+    .venv,
+    venv,
+    .pytest_cache,
+    build,
+    dist,
+    *.egg-info
+
+per-file-ignores =
+    __init__.py:F401
+    tests/*:S101
+
+# Security
+select = E,W,F,C,N,B,S
+ignore = 
+    # Black compatibility
+    E203,  # whitespace before ':'
+    W503,  # line break before binary operator
+    # Allow long lines in some cases
+    E501,
+    # Bandit issues to ignore in development
+    S101,  # assert statements (OK in tests)
+    S311,  # random module (OK for non-crypto use)
+
+max-complexity = 10
+doctests = True

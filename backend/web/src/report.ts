@@ -1,0 +1,183 @@
+import PDFDocument from 'pdfkit';
+
+interface ReportData {
+  reportId: string;
+  evidence: {
+    sha256: string;
+    filename: string;
+  };
+  ai: {
+    exifIssues: string[];
+    phashDistance: number;
+    modelScore: number;
+    risk: number;
+  };
+  chainA: {
+    txHash: string;
+    block: number;
+  };
+  chainB: {
+    anchorTx: string;
+    merklePath: string[];
+  };
+  decision: string;
+  reasons: string[];
+  generatedAt: string;
+}
+
+export async function generatePDFReport(data: ReportData): Promise<Buffer> {
+  return new Promise((resolve, reject) => {
+    try {
+      // Create a new PDF document
+      const doc = new PDFDocument({
+        size: 'A4',
+        margin: 50
+      });
+      
+      const buffers: Buffer[] = [];
+      doc.on('data', buffers.push.bind(buffers));
+      doc.on('end', () => {
+        const pdfBuffer = Buffer.concat(buffers);
+        resolve(pdfBuffer);
+      });
+      doc.on('error', reject);
+      
+      // Get decision color
+      const decisionColor = data.decision === 'Accept' ? '#008000' : 
+                           data.decision === 'Flag' ? '#FFA500' : '#FF0000';
+      
+      // Title
+      doc.fontSize(18)
+         .fillColor('#0033CC')
+         .text('AI-ASSISTED EVIDENCE VERIFICATION REPORT', { align: 'left' })
+         .moveDown();
+      
+      // Report ID and timestamp
+      doc.fontSize(12)
+         .fillColor('#666666')
+         .text(`Report ID: ${data.reportId}`)
+         .text(`Generated: ${data.generatedAt}`)
+         .moveDown(2);
+      
+      // Decision section
+      doc.fontSize(16)
+         .fillColor('#000000')
+         .text('VERIFICATION DECISION')
+         .moveDown();
+      
+      doc.fontSize(14)
+         .fillColor(decisionColor)
+         .text(`Decision: ${data.decision}`)
+         .fillColor('#000000')
+         .fontSize(12)
+         .text(`Risk Score: ${(data.ai.risk * 100).toFixed(1)}%`)
+         .moveDown();
+      
+      // Reasons
+      if (data.reasons.length > 0) {
+        doc.text('Reasons:');
+        data.reasons.forEach((reason) => {
+          doc.text(`• ${reason}`, { indent: 20 });
+        });
+        doc.moveDown();
+      }
+      
+      // Evidence section
+      doc.fontSize(16)
+         .text('EVIDENCE DETAILS')
+         .moveDown()
+         .fontSize(12)
+         .text(`Filename: ${data.evidence.filename}`)
+         .text('SHA-256 Hash:')
+         .font('Courier')
+         .fontSize(10)
+         .fillColor('#666666')
+         .text(data.evidence.sha256)
+         .font('Helvetica')
+         .fontSize(12)
+         .fillColor('#000000')
+         .moveDown(2);
+      
+      // AI Analysis section
+      doc.fontSize(16)
+         .text('AI ANALYSIS RESULTS')
+         .moveDown()
+         .fontSize(12)
+         .text(`Model Confidence Score: ${(data.ai.modelScore * 100).toFixed(1)}%`)
+         .text(`Perceptual Hash Distance: ${data.ai.phashDistance.toFixed(3)}`)
+         .moveDown();
+      
+      if (data.ai.exifIssues.length > 0) {
+        doc.fillColor('#FF0000')
+           .text('EXIF Metadata Issues:')
+           .fillColor('#000000');
+        data.ai.exifIssues.forEach((issue) => {
+          doc.text(`• ${issue}`, { indent: 20 });
+        });
+        doc.moveDown();
+      } else {
+        doc.fillColor('#008000')
+           .text('EXIF Metadata: No issues detected')
+           .fillColor('#000000')
+           .moveDown(2);
+      }
+      
+      // Blockchain verification section
+      doc.fontSize(16)
+         .text('BLOCKCHAIN VERIFICATION')
+         .moveDown()
+         .fontSize(12)
+         .text('Chain A (Evidence Registration):')
+         .font('Courier')
+         .fontSize(10)
+         .fillColor('#666666')
+         .text(`Transaction: ${data.chainA.txHash}`, { indent: 20 })
+         .font('Helvetica')
+         .fontSize(12)
+         .fillColor('#000000')
+         .text(`Block: ${data.chainA.block}`, { indent: 20 })
+         .moveDown();
+      
+      doc.text('Chain B (Cross-Chain Anchor):')
+         .font('Courier')
+         .fontSize(10)
+         .fillColor('#666666')
+         .text(`Anchor Transaction: ${data.chainB.anchorTx}`, { indent: 20 })
+         .font('Helvetica')
+         .fontSize(12)
+         .fillColor('#000000')
+         .moveDown();
+      
+      if (data.chainB.merklePath.length > 0) {
+        doc.text('Merkle Proof Path:', { indent: 20 });
+        data.chainB.merklePath.slice(0, 3).forEach((hash, idx) => {
+          doc.font('Courier')
+             .fontSize(9)
+             .fillColor('#666666')
+             .text(`${idx + 1}. ${hash.substring(0, 40)}...`, { indent: 40 });
+        });
+        
+        if (data.chainB.merklePath.length > 3) {
+          doc.font('Helvetica')
+             .fontSize(9)
+             .text(`... and ${data.chainB.merklePath.length - 3} more`, { indent: 40 });
+        }
+        doc.moveDown();
+      }
+      
+      // Footer
+      doc.moveDown(3)
+         .fontSize(10)
+         .fillColor('#666666')
+         .text('This report was generated by an AI-assisted blockchain evidence verification system.')
+         .text('The integrity of this report can be verified using the blockchain transaction hashes above.');
+      
+      // Finalize the PDF
+      doc.end();
+      
+    } catch (error) {
+      console.error('Error generating PDF report:', error);
+      reject(new Error(`Failed to generate PDF report: ${error instanceof Error ? error.message : String(error)}`));
+    }
+  });
+}

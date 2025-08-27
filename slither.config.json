@@ -1,0 +1,34 @@
+{
+  "solc_remaps": [],
+  "filter_paths": [
+    "node_modules",
+    "lib",
+    "test"
+  ],
+  "exclude_informational": false,
+  "exclude_optimization": false,
+  "exclude_low": false,
+  "exclude_medium": false,
+  "exclude_high": false,
+  "json": "slither-report.json",
+  "exclude_dependencies": true,
+  "show_ignored_findings": false,
+  "legacy_ast": false,
+  "checklist": true,
+  "markdown": true,
+  "zip": "slither-report.zip",
+  "zip_type": "lzma",
+  "disable_color": false,
+  "print": [
+    "human-summary",
+    "inheritance-graph",
+    "contract-summary"
+  ],
+  "detectors_to_exclude": [
+    "assembly",
+    "pragma",
+    "solc-version",
+    "low-level-calls",
+    "naming-convention"
+  ]
+}

@@ -1,0 +1,55 @@
+{
+  "name": "ai-crosschain-evidence",
+  "version": "1.0.0",
+  "description": "AI-Assisted Cross-Chain Evidence Verification MVP",
+  "main": "index.js",
+  "scripts": {
+    "compile": "hardhat compile",
+    "test": "hardhat test",
+    "deploy": "hardhat run scripts/deploy.ts",
+    "relayer": "hardhat run scripts/relayer.ts",
+    "slither": "slither contracts/ --print human-summary",
+    "lint": "eslint scripts/ test/ --ext .ts",
+    "format": "prettier --write scripts/ test/",
+    "clean": "hardhat clean && rm -rf addresses.json"
+  },
+  "keywords": [
+    "blockchain",
+    "forensics",
+    "ai",
+    "cross-chain",
+    "evidence"
+  ],
+  "author": "Is-haq Mohammed",
+  "license": "MIT",
+  "devDependencies": {
+    "@nomicfoundation/hardhat-chai-matchers": "^2.0.8",
+    "@nomicfoundation/hardhat-ethers": "^3.0.8",
+    "@nomicfoundation/hardhat-network-helpers": "^1.0.12",
+    "@nomicfoundation/hardhat-toolbox": "^4.0.0",
+    "@nomicfoundation/hardhat-verify": "^1.1.1",
+    "@typechain/ethers-v6": "^0.4.3",
+    "@typechain/hardhat": "^8.0.3",
+    "@types/chai": "^4.3.16",
+    "@types/mocha": "^10.0.10",
+    "@types/node": "^22.10.2",
+    "@typescript-eslint/eslint-plugin": "^8.18.1",
+    "@typescript-eslint/parser": "^8.18.1",
+    "chai": "^4.5.0",
+    "eslint": "^8.57.0",
+    "eslint-config-prettier": "^9.1.0",
+    "eslint-plugin-prettier": "^5.2.1",
+    "hardhat": "^2.19.5",
+    "hardhat-gas-reporter": "^1.0.10",
+    "prettier": "^3.4.2",
+    "solidity-coverage": "^0.8.14",
+    "ts-node": "^10.9.2",
+    "typechain": "^8.3.2",
+    "typescript": "^5.7.2"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.7",
+    "ethers": "^6.13.4",
+    "merkletreejs": "^0.4.0"
+  }
+}
