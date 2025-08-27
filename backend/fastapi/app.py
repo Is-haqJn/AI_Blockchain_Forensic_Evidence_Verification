@@ -27,8 +27,8 @@ app = FastAPI(
     version="1.0.0"
 )
 
-# Configure CORS
-origins = os.getenv("CORS_ORIGINS", "http://localhost:3000").split(",")
+# Configure CORS - Allow frontend access
+origins = ["*"]  # Allow all origins for development
 app.add_middleware(
     CORSMiddleware,
     allow_origins=origins,
@@ -112,6 +112,38 @@ async def health_check():
         status="healthy",
         timestamp=datetime.utcnow().isoformat()
     )
+
+@app.get("/")
+async def root():
+    """Root endpoint with API information"""
+    return {
+        "service": "AI Evidence Verification System",
+        "version": "1.0.0",
+        "endpoints": {
+            "health": "/health",
+            "verify": "/verify (POST)",
+            "register": "/evidence/register (POST)",
+            "custody": "/evidence/{sha256}/custody (POST)",
+            "report": "/reports/{id}.pdf (GET)"
+        },
+        "gui": "Open frontend/index.html in your browser for a web interface"
+    }
+
+@app.get("/verify")
+async def verify_get():
+    """GET endpoint for browser access - explains how to use the API"""
+    return {
+        "message": "This endpoint requires POST method",
+        "usage": {
+            "file_upload": "POST /verify with multipart/form-data containing 'file'",
+            "hash_verify": "POST /verify with JSON body containing 'sha256' field"
+        },
+        "gui": "Open frontend/index.html in your browser for a web interface",
+        "example_curl": [
+            "curl -X POST http://localhost:8000/verify -F 'file=@image.jpg'",
+            "curl -X POST http://localhost:8000/verify -H 'Content-Type: application/json' -d '{\"sha256\":\"abc123...\"}'"
+        ]
+    }
 
 @app.post("/verify", response_model=VerifyResponse)
 async def verify_evidence(
